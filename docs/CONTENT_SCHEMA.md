@@ -1,50 +1,38 @@
-# Content schema
+# Project content
 
-## Project module
+## Add a project
 
-Store a trusted local `index.mdx` in each project directory. Export a named `project` object and use the default MDX body for the article. Use module exports to avoid a separate YAML parser. Validate at build time against a shared TypeScript contract.
+Create `src/content/projects/<slug>/index.mdx`. Copy the [StockFlow preview](../src/content/projects/stockflow/index.mdx) and change the slug and order. A draft needs only a matching slug and `status: draft` in YAML frontmatter. Never place private files under `public/`, even for drafts.
 
-| Field | Type and validation |
+Use trusted repository content only. MDX executes JSX on the server. Frontmatter replaces the planned JavaScript metadata export so discovery, validation and draft filtering happen before compilation.
+
+1. Fill in the verified fields below. Add plain Markdown H2 headings and content. Use H3 for subtopics.
+2. Put approved assets in `public/projects/<slug>/`. Run `npm run diagrams` when changing a Mermaid source.
+3. Set `status: published` to include the project. Use `preview: true` only for an intentionally public placeholder. Previews are labeled and set to noindex. Drafts have no public route or metadata.
+4. Run `npm run content`, `npm test` and `npm run build`. Check the listing, links, keyboard controls, headings and both themes. No React edits or manual registry changes are needed.
+
+## Frontmatter contract
+
+| Field | Validation for published entries |
 | --- | --- |
-| slug | Unique lowercase kebab-case string matching the folder |
-| title, summary | Nonempty plain strings for H1, lists and metadata |
-| stack | Nonempty array of unique verified technology names |
-| status | draft or published |
-| featured | Boolean. Exactly one published feature at launch |
-| order | Unique positive integer among published studies. Lower numbers come first. |
-| githubUrl, liveDemoUrl, demoUrl | Optional HTTPS links for source, live app and video respectively. Omit unavailable values |
-| cover | Optional Figure object for previews |
-| sections | Ordered array of unique section IDs and plain labels |
+| title, summary, description, category | Required nonempty strings. Summary appears in previews. Description supplies hero copy and SEO. |
+| slug | Unique lowercase kebab-case folder name |
+| stack | Nonempty array of unique technology names |
+| status | Publication state, either draft or published |
+| projectStatus | Optional verified software lifecycle description. Omit when unknown. |
+| featured | Required boolean. The homepage displays every featured published entry in order. |
+| order | Unique positive integer among published entries. Lower numbers come first. |
+| preview | Optional boolean, default false |
+| cover | Optional Figure object. Its src must belong to this project. |
+| githubUrl, liveDemoUrl, demoUrl | Optional public HTTPS links for source, live app and video. Omit unknown values. |
+| startDate, endDate | Optional verified ISO dates (YYYY-MM-DD). End cannot precede start. |
+| sections | Optional ordered list of objects with id and label to preserve existing links across title edits |
 
-### StockFlow draft excerpt
+Unknown fields fail validation. The layout owns the H1, project hero and neighbor links. Every published article needs at least one H2. The compiler assigns lowercase, hyphenated IDs and extracts the H2 contents list. If sections are supplied, each label must match the corresponding H2. Duplicate or reserved IDs fail validation. Use simple unique headings without inline formatting.
 
-```mdx
-export const project = {
-  slug: "stockflow",
-  title: "StockFlow",
-  summary: "A Laravel-based inventory management system.",
-  stack: ["Laravel"],
-  status: "draft",
-  featured: true,
-  order: 1,
-  sections: [
-    { id: "overview", label: "Overview" },
-    { id: "problem", label: "Problem statement" }
-  ]
-}
+## Complete study editorial checklist
 
-## Overview
-
-[TODO: Confirm scope and Jatin’s contribution.]
-
-## Problem statement
-
-[TODO: Confirm the inventory workflow and its constraints.]
-```
-
-## Complete study outline
-
-Use plain H2 text matching section labels in order. Bind each H2 to its declared stable ID during MDX compilation. Validate the heading sequence against the export and fail on mismatch. Reserve H3 for subsections. The layout owns H1.
+Use this outline for full studies. Review completeness and evidence manually. A preview may omit unavailable sections.
 
 | ID | Evidence or explanation to supply |
 | --- | --- |
@@ -63,15 +51,35 @@ Use plain H2 text matching section labels in order. Bind each H2 to its declared
 
 ## Repeatable MDX blocks
 
-- ScreenWalkthrough takes a unique id, title, screenshot (Figure), purpose, functionality, backendImplementation, databaseRelationships, validations and decisions. Use nonempty text for explanations and a list of Decision records for trade-offs. Each Decision includes context, options, choice, rationale and trade-off. Explain genuinely inapplicable fields. Keep unknown details in draft.
-- CodeSnippet takes a title, supported language and raw code string. Use reviewed, credential-free excerpts. Preserve whitespace when copying.
+- ScreenWalkthrough takes a unique id, title, screenshot (Figure), purpose, functionality, backendImplementation, databaseRelationships, validations and decisions. Use nonempty text for explanations and a list of Decision records for trade-offs. Each TechnicalDecision takes context, options (string array), choice, rationale and tradeOff. Explain genuinely inapplicable fields. Keep unknown details in draft.
+- CodeSnippet takes a title, supported highlight.js language and raw code string. Fenced code uses the same component and defaults to plaintext. Use reviewed, credential-free excerpts. Preserve whitespace when copying.
 - Describe verified behavior under “Implemented” and proposals under “Planned improvements”. Keep proposals out of implemented screen records, summaries and feature claims. Never invent metrics or test results.
+
+## MDX examples
+
+Use GFM for tables, task lists and strikethrough. Use the registered JSX components without imports. This illustrates authoring syntax only.
+
+```mdx
+## Explanation
+
+<Callout title="Context">Explain the constraint here.</Callout>
+
+<FeatureList items={["Verified behavior"]} />
+
+<CodeSnippet title="Example" language="ts" code={"const value = 1;"} />
+
+<ScreenshotViewer src="/projects/example/screen.png" width={1280} height={720}
+  alt="Describe the visible workflow" caption="Screen title" />
+
+<DiagramViewer src="/projects/example/flow.svg" width={800} height={400}
+  alt="Describe the diagram" title="Flow" explanation="Explain the relationships." />
+```
 
 ## Media and publication checks
 
-Figure fields are src, width, height, alt and caption. Require positive pixel dimensions and meaningful descriptions. Diagram fields are src, title, alt and explanation. Pair each SVG with a same-stem Mermaid source named `*.mmd`. Check files exist, remove sensitive data and verify permission before placing anything in public.
+Figure fields are src, width, height, alt and optional caption. ImageGallery accepts an images array of Figures. Markdown images use a reserved 16:9 frame. Require positive pixel dimensions and meaningful descriptions. DiagramViewer requires src, width, height, title, alt and explanation. Store each Mermaid source beside index.mdx as `<name>.mmd`. The pinned CLI renders published sources to `public/projects/<slug>/<name>.svg`. Include both files in review. The build checks source and SVG freshness without loading Mermaid in the browser. Check files exist, remove sensitive data and verify permission before placing anything in public.
 
-Drafts may be incomplete. Block publication on missing required sections, unresolved TODOs, invalid links, broken media or unsupported claims. Review evidence manually against approved source material. Keep private notes outside public assets.
+Drafts may be incomplete. Check required sections, working links and factual claims before publication. Published TODOs fail validation. Review evidence manually against approved source material. Keep private notes outside public assets.
 
 ## Profile data
 

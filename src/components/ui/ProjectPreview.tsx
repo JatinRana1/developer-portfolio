@@ -1,3 +1,5 @@
+import Image from "next/image";
+import type { Project } from "@/lib/projects";
 import Link from "next/link";
 import { ArrowUpRight, ImageIcon, PanelsTopLeft } from "lucide-react";
 import { TechnologyLabel } from "./Content";
@@ -25,18 +27,24 @@ function BrowserFrame({ title, children }: { title: string; children?: ReactNode
   );
 }
 
-export function ProjectPreview() {
+export function ProjectPreview({ project }: { project: Project }) {
+  const { slug, title, stack, summary, cover } = project;
   return (
-    <Link href="/projects/stockflow" className="project group" aria-label="View StockFlow project">
+    <Link href={`/projects/${slug}`} className="project group" aria-label={`View ${title} project`}>
       <div>
-        <TechnologyLabel>Laravel</TechnologyLabel>
-        <p className="project-title">StockFlow</p>
-        <p className="text-base text-muted lg:text-lg">Inventory management system</p>
+        <TechnologyLabel>{stack.join(" · ")}</TechnologyLabel>
+        <p className="project-title">{title}</p>
+        <p className="text-base text-muted lg:text-lg">{summary}</p>
         <span className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-accent group-hover:underline underline-offset-4">
           View project <ArrowUpRight size={17} aria-hidden />
         </span>
       </div>
-      <BrowserFrame title="StockFlow" />
+      <BrowserFrame title={title}>
+        {cover && (
+          <Image src={cover.src} alt={cover.alt} width={cover.width} height={cover.height}
+            sizes="(min-width: 768px) 50vw, 90vw" className="h-auto w-full" />
+        )}
+      </BrowserFrame>
     </Link>
   );
 }

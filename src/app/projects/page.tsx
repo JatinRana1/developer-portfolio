@@ -1,3 +1,4 @@
+import { projects } from "@/lib/projects";
 import { Section, SectionHeading } from "@/components/ui/Content";
 import { ProjectPreview } from "@/components/ui/ProjectPreview";
 
@@ -7,7 +8,7 @@ export default function Projects() {
   return (
     <Section>
       <SectionHeading page>Projects</SectionHeading>
-      <ProjectPreview />
+      {projects.map((project) => <ProjectPreview key={project.slug} project={project} />)}
     </Section>
   );
 }

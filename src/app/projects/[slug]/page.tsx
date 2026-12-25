@@ -1,19 +1,47 @@
-import { notFound } from "next/navigation";
-import { PageShell } from "@/components/ui/PageShell";
+import type { Metadata } from "next";
+import { getProject, projects } from "@/lib/projects";
+import { ProjectHero, ProjectNavigation } from "@/components/case-study/ProjectLayout";
+import { TableOfContents } from "@/components/case-study/TableOfContents";
+import { components } from "@/mdx-components";
+import "./study.css";
 
-export const metadata = { title: "Project preview", robots: { index: false } };
+type Props = PageProps<"/projects/[slug]">;
 
 export function generateStaticParams() {
-  return [{ slug: "stockflow" }];
+  // Cache Components requires a validation param even for a draft-only site.
+  if (!projects.length) return [{ slug: "__empty__" }];
+  return projects.map(({ slug }) => ({ slug }));
 }
 
-export default async function Project({ params }: PageProps<"/projects/[slug]">) {
-  if ((await params).slug !== "stockflow") notFound();
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { project } = getProject((await params).slug);
+  const { title, description, cover, slug, preview } = project;
+  const origin = process.env.SITE_URL;
+  const url = origin ? new URL(`/projects/${slug}`, origin) : undefined;
+  return {
+    title,
+    description,
+    robots: preview ? { index: false } : undefined,
+    alternates: url ? { canonical: url } : undefined,
+    openGraph: {
+      title, description, type: "article", url,
+      images: cover && origin ? [{ url: new URL(cover.src, origin), alt: cover.alt }] : [],
+    },
+  };
+}
 
+export default async function ProjectPage({ params }: Props) {
+  const { project, Body, previous, next } = getProject((await params).slug);
   return (
-    <PageShell
-      title="StockFlow"
-      message="A Laravel-based inventory management system. The engineering case study is in preparation."
-    />
+    <article className="study">
+      <ProjectHero project={project} />
+      <div className="study-grid">
+        <TableOfContents sections={project.sections} />
+        <div className="prose">
+          <Body components={components} />
+        </div>
+      </div>
+      <ProjectNavigation previous={previous} next={next} />
+    </article>
   );
 }
