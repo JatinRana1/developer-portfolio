@@ -16,5 +16,15 @@ export function SectionHeading({ children, page = false }: Children & { page?: b
 }
 
 export function TechnologyLabel({ children }: Children) {
-  return <span className="border-l-2 border-accent pl-3 font-mono text-sm text-muted">{children}</span>;
+  return <span className="inline-flex items-center gap-2 font-mono text-sm text-muted before:size-1.5 before:bg-accent">{children}</span>;
+}
+
+export function SectionLabel({ index, id, children }: Children & { index: string; id: string }) {
+  return (
+    <h2 id={id} className="flex items-center gap-4 font-mono text-xs font-medium tracking-[.12em] uppercase">
+      <span className="text-accent">{index} /</span>
+      {children}
+      <span className="h-px flex-1 bg-divider" />
+    </h2>
+  );
 }

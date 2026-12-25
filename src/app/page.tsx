@@ -1,26 +1,36 @@
-import { ArrowRight } from "lucide-react";
-import { Section, SectionHeading } from "@/components/ui/Content";
+import { ArrowRight, FileText } from "lucide-react";
 import { ActionLink } from "@/components/ui/Actions";
+import { SectionLabel } from "@/components/ui/Content";
+import { LayerDrawing } from "@/components/ui/LayerDrawing";
 import { ProjectPreview } from "@/components/ui/ProjectPreview";
 
 export default function Home() {
   return (
     <>
-      <Section>
-        <p className="mb-4 flex items-center gap-3 font-mono text-sm text-accent">
-          <span className="h-px w-8 bg-current" />Full Stack Developer
-        </p>
-        <SectionHeading page>Jatin Rana</SectionHeading>
-        <p className="mt-4 max-w-[44ch] text-lg leading-8 text-muted md:text-xl">
-          I build web applications and write about the engineering decisions behind them.
-        </p>
-        <div className="mt-8 flex flex-wrap gap-4">
-          <ActionLink href="/projects">View projects <ArrowRight size={17} aria-hidden /></ActionLink>
-          <ActionLink href="/contact" variant="secondary">Contact</ActionLink>
+      <section className="hero" aria-labelledby="identity">
+        <div className="hero-copy">
+          <h1 id="identity">Jatin Rana<span className="ml-[.04em] text-accent" aria-hidden>.</span></h1>
+          <p className="role">Full Stack Developer</p>
+          <p className="intro">
+            I build web applications from the database to the interface.
+            Here’s a closer look at the decisions behind my work.
+          </p>
+          <div className="mt-8 flex flex-wrap items-start gap-3">
+            <ActionLink href="/projects">
+              Explore projects <ArrowRight size={17} aria-hidden />
+            </ActionLink>
+            <details className="resume">
+              <summary className="flex min-h-11 items-center gap-2 rounded-control border border-control px-4 text-sm font-medium hover:bg-surface">
+                <FileText size={16} aria-hidden /> Résumé
+              </summary>
+              <p className="absolute mt-2 text-sm text-muted">PDF pending</p>
+            </details>
+          </div>
         </div>
-      </Section>
-      <section className="pb-16">
-        <SectionHeading>Featured project</SectionHeading>
+        <LayerDrawing />
+      </section>
+      <section className="pb-16 lg:pb-24" aria-labelledby="featured">
+        <SectionLabel id="featured" index="01">Featured project</SectionLabel>
         <ProjectPreview />
       </section>
     </>
