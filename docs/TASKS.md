@@ -26,15 +26,19 @@ StockFlow material approval moved to Phase 3 at Jatin’s request.
 
 **Accept when** lint, types and build pass, visual checks are recorded and missing materials remain clearly identified. Wait for Jatin’s visual approval before Phase 2.
 
-**Verified for Phase 1.1** — Lint, TypeScript and production build passed. Chromium checks passed at 320, 375, 768, 1024 and 1440 px for navigation, theme persistence, reduced motion and reflow. Reviewed light and dark captures, corrected the drawing alignment and tightened hero spacing. Checked text token contrast (minimum 5.25:1 on canvas). The résumé PDF and StockFlow screenshot remain pending. Awaiting visual approval.
+**Verified for Phase 1.1** — Lint, TypeScript and production build passed. Chromium checks passed at 320, 375, 768, 1024 and 1440 px for navigation, theme persistence, reduced motion and reflow. Reviewed light and dark captures, corrected the drawing alignment and tightened hero spacing. Checked text token contrast (minimum 5.25:1 on canvas). The résumé PDF and StockFlow screenshot remain pending. Visual approval received.
 
 ## 2. Content pipeline
 
-- [ ] Configure MDX and the [registry](ARCHITECTURE.md). Add schema checks, heading IDs, Mermaid generation and validation tests.
-- [ ] Exercise published, draft, duplicate slug, missing asset and mismatched heading fixtures.
-- [ ] Test automatic discovery, project ordering and build-time syntax highlighting.
+- [x] Configure MDX and the [registry](ARCHITECTURE.md). Add schema checks, heading IDs, Mermaid generation and validation tests.
+- [x] Exercise published, draft, duplicate slug, missing asset and mismatched heading fixtures.
+- [x] Test automatic discovery, project ordering and build-time syntax highlighting.
 
 **Accept when** invalid published fixtures fail validation, draft and unknown URLs return 404, and a second local fixture renders through the same layout with only content and assets added. Keep fixtures out of production.
+
+**Verified for Phase 2** — ESLint, TypeScript, production build, whitespace checks and 12 registry tests passed. Only the StockFlow preview appears in the repository content. Its public route was prerendered with noindex and without unverified links. The production routing check returned HTTP 404 for unknown and draft slugs.
+
+An isolated copy added a second published MDX file, its assets and a draft without editing any page. Both published routes prerendered. Verified discovery and removal during development, canonical configuration, Mermaid CLI rendering, GFM, highlighting, exact code copying, section anchors, previous/next links, media zoom, Escape and focus restoration. Chromium checks passed at 375, 768 and 1440 px in both themes without horizontal page overflow. Temporary captures are under `/tmp/phase-2/`. Awaiting review before Phase 3.
 
 ## 3. StockFlow reading experience
 

@@ -1,3 +1,4 @@
+import { projects } from "@/lib/projects";
 import { ArrowRight, FileText } from "lucide-react";
 import { ActionLink } from "@/components/ui/Actions";
 import { SectionLabel } from "@/components/ui/Content";
@@ -5,6 +6,7 @@ import { LayerDrawing } from "@/components/ui/LayerDrawing";
 import { ProjectPreview } from "@/components/ui/ProjectPreview";
 
 export default function Home() {
+  const featured = projects.filter((project) => project.featured);
   return (
     <>
       <section className="hero" aria-labelledby="identity">
@@ -29,10 +31,14 @@ export default function Home() {
         </div>
         <LayerDrawing />
       </section>
-      <section className="pb-16 lg:pb-24" aria-labelledby="featured">
-        <SectionLabel id="featured" index="01">Featured project</SectionLabel>
-        <ProjectPreview />
-      </section>
+      {featured.length > 0 && (
+        <section className="pb-16 lg:pb-24" aria-labelledby="featured">
+          <SectionLabel id="featured" index="01">
+            Featured {featured.length === 1 ? "project" : "projects"}
+          </SectionLabel>
+          {featured.map((project) => <ProjectPreview key={project.slug} project={project} />)}
+        </section>
+      )}
     </>
   );
 }
