@@ -4,13 +4,22 @@ import { Container } from "@/components/ui/Content";
 import { DesktopNav, MobileNav } from "./Navigation";
 import { ThemeToggle } from "./ThemeToggle";
 
+function BrandMark() {
+  return (
+    <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <path d="M2 22l4 4 5-5V6M16 26V6h7a5 5 0 0 1 0 10h-7l12 10" stroke="currentColor" strokeWidth="3.5" />
+      <path d="M1 6h5" stroke="var(--accent)" strokeWidth="3.5" />
+    </svg>
+  );
+}
+
 export function Header() {
   return (
-    <header id="top" className="relative border-b border-divider">
+    <header id="top" className="relative z-10 border-b border-divider">
       <Container>
         <div className="flex h-16 items-center gap-2 md:h-20 md:gap-6">
-          <Link href="/" aria-label="Jatin Rana home" className="mr-auto flex min-h-11 items-center text-2xl font-bold tracking-tighter">
-            JR<span className="text-accent">.</span>
+          <Link href="/" aria-label="Jatin Rana home" className="mr-auto flex min-h-11 items-center gap-2.5 text-lg font-semibold tracking-tight">
+            <BrandMark /> Jatin Rana
           </Link>
           <DesktopNav />
           <ThemeToggle />
@@ -46,8 +55,11 @@ export function Footer() {
   return (
     <footer className="border-t border-divider text-sm text-muted">
       <Container>
-        <div className="flex flex-wrap items-center justify-between gap-4 py-6">
-          <span>© Jatin Rana</span>
+        <div className="flex flex-wrap items-center justify-between gap-4 py-8">
+          <span className="flex items-center gap-3"><BrandMark /> © Jatin Rana</span>
+          <Link href="/contact" className="mr-auto ml-4 hidden items-center gap-1 text-ink hover:text-accent md:flex md:min-h-11">
+            Contact <ArrowUpRight size={15} aria-hidden />
+          </Link>
           <SocialLinks />
           <a href="#top" className="flex min-h-11 items-center gap-2 hover:text-accent">
             Back to top <ArrowUp size={16} aria-hidden />

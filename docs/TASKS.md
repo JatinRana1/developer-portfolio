@@ -18,6 +18,16 @@ StockFlow material approval moved to Phase 3 at Jatin’s request.
 
 **Verified for Phase 1** — Lint, TypeScript and production build passed. A fresh build cache resolved a repeated Turbopack worker port error. Headless Chromium passed at 320, 375, 768, 1024 and 1440 px on all six route shells. Checks covered horizontal overflow, accessible H1 count, skip link, touch navigation, desktop active underline, mobile Escape and focus return, dark default, keyboard theme switching and saved light mode on the first animation frame after reload. StockFlow is a preview only.
 
+## 1.1. Premium UI/UX refinement
+
+- [x] Refine identity, editorial type, navigation, theme surfaces and footer.
+- [x] Build the responsive hero, résumé fallback, reusable numbered sections and StockFlow browser frame.
+- [x] Review both themes at 375, 768 and 1440 px. Verify navigation, contrast, persistence, reduced motion and horizontal reflow.
+
+**Accept when** lint, types and build pass, visual checks are recorded and missing materials remain clearly identified. Wait for Jatin’s visual approval before Phase 2.
+
+**Verified for Phase 1.1** — Lint, TypeScript and production build passed. Chromium checks passed at 320, 375, 768, 1024 and 1440 px for navigation, theme persistence, reduced motion and reflow. Reviewed light and dark captures, corrected the drawing alignment and tightened hero spacing. Checked text token contrast (minimum 5.25:1 on canvas). The résumé PDF and StockFlow screenshot remain pending. Awaiting visual approval.
+
 ## 2. Content pipeline
 
 - [ ] Configure MDX and the [registry](ARCHITECTURE.md). Add schema checks, heading IDs, Mermaid generation and validation tests.

@@ -17,7 +17,7 @@ function Links({ close }: { close?: () => void }) {
         href={`/${segment ?? ""}`}
         aria-current={current === segment ? "page" : undefined}
         onClick={close}
-        className="flex min-h-11 items-center text-sm font-medium text-muted hover:text-ink aria-[current=page]:text-ink aria-[current=page]:underline aria-[current=page]:decoration-accent aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8"
+        className="nav-link flex min-h-11 items-center text-sm font-medium text-muted hover:text-ink aria-[current=page]:text-ink"
       >
         {label}
       </Link>
@@ -27,7 +27,7 @@ function Links({ close }: { close?: () => void }) {
 
 export function DesktopNav() {
   return (
-    <nav aria-label="Main" className="hidden items-center gap-6 md:flex lg:gap-8">
+    <nav aria-label="Main" className="hidden items-center gap-5 md:flex lg:gap-9">
       <Links />
     </nav>
   );

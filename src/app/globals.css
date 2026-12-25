@@ -6,9 +6,13 @@
   --surface: #18181b;
   --ink: #fafafa;
   --muted: #a1a1aa;
-  --divider: #3f3f46;
+  --divider: #2c2c31;
   --control: #71717a;
   --accent: #34d399;
+  --plate: #181e21ed;
+  --stage: #121618;
+  --grid: #83889725;
+  --wire: #939fa9;
 }
 
 :root[data-theme="light"] {
@@ -17,8 +21,12 @@
   --surface: #fff;
   --ink: #18181b;
   --muted: #52525b;
-  --divider: #e4e4e7;
+  --divider: #dcdfe0;
   --accent: #047857;
+  --plate: #f3faf9ef;
+  --stage: #e7eeed;
+  --grid: #50626620;
+  --wire: #536667;
 }
 
 @theme inline {
@@ -51,9 +59,9 @@
     letter-spacing: -0.04em;
   }
 
-  h1 { font-size: clamp(2.25rem, 6vw, 3.5rem); }
+  h1 { font-size: clamp(2.25rem, 5vw, 4rem); }
   h2 { font-size: clamp(1.625rem, 4vw, 2rem); }
-  h3 { font-size: clamp(1.25rem, 3vw, 1.5rem); }
+  h3 { font-size: clamp(1.25rem, 3vw, 1.625rem); }
   code { @apply font-mono text-sm leading-[1.375rem]; }
 
   :focus-visible {
@@ -71,3 +79,142 @@
 
 [data-theme="light"] .light-only { display: block; }
 [data-theme="light"] .dark-only { display: none; }
+
+.nav-link {
+  position: relative;
+}
+
+.nav-link::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 4px;
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.nav-link:is([aria-current], :hover, :focus-visible)::after {
+  transform: scaleX(1);
+}
+
+.hero {
+  display: grid;
+  align-items: center;
+  padding-block: clamp(3rem, 4vw, 4rem);
+}
+
+.hero h1 {
+  font-size: clamp(3.25rem, 7vw, 5.5rem);
+  letter-spacing: -.065em;
+  line-height: 1.04;
+}
+
+.role {
+  color: var(--muted);
+  font-size: clamp(1.75rem, 3.65vw, 3rem);
+  font-weight: 500;
+  line-height: 1.14;
+  letter-spacing: -.05em;
+  margin-top: .5rem;
+}
+
+.intro {
+  color: var(--muted);
+  max-width: 48ch;
+  margin-top: 1.5rem;
+  font-size: clamp(1rem, 1.35vw, 1.125rem);
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+
+.drawing, .preview-stage {
+  position: relative;
+  isolation: isolate;
+  background: radial-gradient(ellipse, color-mix(in srgb, var(--accent) 9%, transparent), transparent 70%);
+}
+
+.drawing::before, .preview-stage::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px),
+                    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 2rem 2rem;
+  background-position: center;
+}
+
+.drawing {
+  color: var(--wire);
+  margin-top: 2rem;
+}
+
+.drawing::before {
+  mask-image: radial-gradient(ellipse, black 35%, transparent 74%);
+}
+
+.drawing svg {
+  width: 100%;
+  max-height: 15rem;
+}
+
+.project {
+  display: grid;
+  align-items: center;
+  gap: 1.5rem;
+  margin-top: clamp(2rem, 3vw, 3rem);
+}
+
+.project-title {
+  font-size: clamp(2.25rem, 4.25vw, 3.5rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -.055em;
+  margin-block: 1rem .75rem;
+}
+
+.preview-stage {
+  padding: 7%;
+  background-color: var(--stage);
+  border: 1px solid var(--divider);
+  border-radius: .75rem;
+}
+
+.browser {
+  overflow: hidden;
+  background: var(--surface);
+  border-radius: .5rem;
+  border: 1px solid color-mix(in srgb, var(--control) 45%, var(--surface));
+  box-shadow: 0 12px 28px #09090b12;
+}
+
+@media (min-width: 48rem) {
+  .hero { grid-template-columns: 55% 45%; }
+  .drawing { margin-top: 0; }
+  .drawing svg { max-height: 25rem; }
+  .intro { max-width: min(48ch, 29rem); padding-right: 1rem; }
+  .project { grid-template-columns: 2fr 3fr; }
+}
+
+@keyframes enter {
+  from { opacity: 0; transform: translateY(8px); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-copy, .drawing { animation: enter 420ms ease-out backwards; }
+  .drawing { animation-delay: 80ms; }
+  .nav-link::after, .primary-action svg { transition: transform 180ms ease; }
+
+  .browser { transition: transform 240ms ease, background-color 180ms; }
+  body, .preview-stage { transition: background-color 180ms, color 180ms; }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .project:hover .browser { transform: translateY(-4px); }
+  .primary-action:hover svg { transform: translateX(3px); }
+}
+
+@media (max-width: 22rem) {
+  .primary-action, .resume summary { padding-inline: .75rem; }
+}
