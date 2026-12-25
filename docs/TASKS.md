@@ -1,21 +1,22 @@
 # Implementation phases
 
-Planning only. All implementation tasks remain open. After each implementation phase run `npm run lint`, `npx --no-install tsc --noEmit`, `npm run build` and the relevant acceptance checks. Record verified outcomes here and leave failures open. Stop for Jatin’s explicit approval before starting the next phase.
+After each implementation phase run `npm run lint`, `npx --no-install tsc --noEmit`, `npm run build` and the relevant acceptance checks. Record verified outcomes here and leave failures open. Stop for Jatin’s explicit approval before starting the next phase.
 
 ## 0. Confirm content and release decisions
 
 - [x] Record [approved decisions](REQUIREMENTS.md) for server-first static delivery, local MDX, pre-generated diagrams, email-first contact and publication without external links.
 - [x] Append project rules while preserving the Next.js instructions.
-- [ ] Identify which StockFlow materials may be shared.
 
-**Accept when** Jatin has identified shareable materials and approved the publication criteria. Record missing details as draft TODOs.
+StockFlow material approval moved to Phase 3 at Jatin’s request.
 
 ## 1. Foundation and navigation
 
-- [ ] Apply [tokens](DESIGN_SYSTEM.md), Geist typography, theme persistence, shared layout and navigation. Add Lucide for functional icons.
-- [ ] Establish route shells and replace starter branding.
+- [x] Apply [tokens](DESIGN_SYSTEM.md), Geist typography, theme persistence, shared layout and navigation. Add Lucide for functional icons.
+- [x] Establish route shells and replace starter branding.
 
 **Accept when** navigation works with keyboard and touch, refresh preserves the theme without a flash, and 320, 768, 1024 and 1440 px layouts have no page overflow.
+
+**Verified for Phase 1** — Lint, TypeScript and production build passed. A fresh build cache resolved a repeated Turbopack worker port error. Headless Chromium passed at 320, 375, 768, 1024 and 1440 px on all six route shells. Checks covered horizontal overflow, accessible H1 count, skip link, touch navigation, desktop active underline, mobile Escape and focus return, dark default, keyboard theme switching and saved light mode on the first animation frame after reload. StockFlow is a preview only.
 
 ## 2. Content pipeline
 
@@ -27,6 +28,7 @@ Planning only. All implementation tasks remain open. After each implementation p
 
 ## 3. StockFlow reading experience
 
+- [ ] Identify which StockFlow materials may be shared (deferred from Phase 0).
 - [ ] Obtain approved StockFlow evidence, screen captures, diagrams and any available source, live demo or video URLs.
 - [ ] Author all [study sections](CONTENT_SCHEMA.md) from verified material. Build the contents rail, mobile disclosure, figures and optional links.
 - [ ] Verify screen walkthroughs against the schema and separate implemented features from planned improvements.

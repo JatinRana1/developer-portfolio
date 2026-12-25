@@ -1,26 +1,73 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: dark;
+  --canvas: #09090b;
+  --surface: #18181b;
+  --ink: #fafafa;
+  --muted: #a1a1aa;
+  --divider: #3f3f46;
+  --control: #71717a;
+  --accent: #34d399;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --canvas: #fafafa;
+  --surface: #fff;
+  --ink: #18181b;
+  --muted: #52525b;
+  --divider: #e4e4e7;
+  --accent: #047857;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-divider: var(--divider);
+  --color-control: var(--control);
+  --color-accent: var(--accent);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --spacing: 0.25rem;
+  --radius-control: 0.5rem;
+  --container-shell: 75rem;
+  --container-reading: 68ch;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  body {
+    @apply bg-canvas text-ink font-sans leading-relaxed antialiased;
+    overflow-wrap: anywhere;
+  }
+
+  h1, h2, h3 {
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.04em;
+  }
+
+  h1 { font-size: clamp(2.25rem, 6vw, 3.5rem); }
+  h2 { font-size: clamp(1.625rem, 4vw, 2rem); }
+  h3 { font-size: clamp(1.25rem, 3vw, 1.5rem); }
+  code { @apply font-mono text-sm leading-[1.375rem]; }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  button, summary { cursor: pointer; }
+  summary::-webkit-details-marker { display: none; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    a, button, summary { transition: color 150ms, background-color 150ms; }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-}
+[data-theme="light"] .light-only { display: block; }
+[data-theme="light"] .dark-only { display: none; }
