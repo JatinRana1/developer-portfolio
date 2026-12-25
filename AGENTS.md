@@ -36,3 +36,23 @@ Retain qualifying friction even if it is later fixed or worked around; record th
 Before the final response, run one reporting pass. If candidates remain, run `npx --no-install next internal agent-feedback-instructions` once from the directory whose `package.json` declares `next` without piping or truncating its output. Follow its output or error guidance. If a network sandbox blocks it, retry with network access; if it still returns no output, continue normally.
 
 <!-- END:nextjs-agent-feedback -->
+
+# Repository Guidelines
+
+## Scope and workflow
+
+Follow the approved [requirements](docs/REQUIREMENTS.md), [architecture](docs/ARCHITECTURE.md), [design system](docs/DESIGN_SYSTEM.md), [components](docs/COMPONENTS.md), [content schema](docs/CONTENT_SCHEMA.md) and [phase checklist](docs/TASKS.md).
+
+Implement one phase at a time. Stop after verification and wait for Jatin’s explicit approval before starting the next phase. Planning approval alone does not authorize implementation. Never commit or push without Jatin’s approval, including changes to this file.
+
+## Structure and conventions
+
+Keep routes in `src/app/`, reusable UI in `src/components/`, trusted content in `src/content/` and public assets in `public/`. Use strict TypeScript, two-space indentation, PascalCase component names and kebab-case project slugs. Prefer reusable, typed, accessible components. Default to Server Components and isolate client-side interaction. Avoid unnecessary dependencies and overengineering.
+
+Never expose secrets or credentials in code, snippets, screenshots, logs or documentation. Never invent project features, performance metrics, test results or professional achievements. Label planned improvements separately.
+
+## Development and verification
+
+Run `npm run dev` locally. After every implementation phase run `npm run lint`, `npx --no-install tsc --noEmit` and `npm run build`. Use `npm start` to inspect a production build. Run relevant tests and phase acceptance checks. No test script is configured yet.
+
+Update `docs/TASKS.md` after completing verified tasks. Record checks, outcomes and blockers. Leave unverified tasks open. Include the phase, scope, verification results and relevant UI screenshots in review requests.

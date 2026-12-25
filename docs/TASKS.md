@@ -1,0 +1,51 @@
+# Implementation phases
+
+Planning only. All implementation tasks remain open. After each implementation phase run `npm run lint`, `npx --no-install tsc --noEmit`, `npm run build` and the relevant acceptance checks. Record verified outcomes here and leave failures open. Stop for Jatin’s explicit approval before starting the next phase.
+
+## 0. Confirm content and release decisions
+
+- [x] Record [approved decisions](REQUIREMENTS.md) for server-first static delivery, local MDX, pre-generated diagrams, email-first contact and publication without external links.
+- [x] Append project rules while preserving the Next.js instructions.
+- [ ] Identify which StockFlow materials may be shared.
+
+**Accept when** Jatin has identified shareable materials and approved the publication criteria. Record missing details as draft TODOs.
+
+## 1. Foundation and navigation
+
+- [ ] Apply [tokens](DESIGN_SYSTEM.md), Geist typography, theme persistence, shared layout and navigation. Add Lucide for functional icons.
+- [ ] Establish route shells and replace starter branding.
+
+**Accept when** navigation works with keyboard and touch, refresh preserves the theme without a flash, and 320, 768, 1024 and 1440 px layouts have no page overflow.
+
+## 2. Content pipeline
+
+- [ ] Configure MDX and the [registry](ARCHITECTURE.md). Add schema checks, heading IDs, Mermaid generation and validation tests.
+- [ ] Exercise published, draft, duplicate slug, missing asset and mismatched heading fixtures.
+- [ ] Test automatic discovery, project ordering and build-time syntax highlighting.
+
+**Accept when** invalid published fixtures fail validation, draft and unknown URLs return 404, and a second local fixture renders through the same layout with only content and assets added. Keep fixtures out of production.
+
+## 3. StockFlow reading experience
+
+- [ ] Obtain approved StockFlow evidence, screen captures, diagrams and any available source, live demo or video URLs.
+- [ ] Author all [study sections](CONTENT_SCHEMA.md) from verified material. Build the contents rail, mobile disclosure, figures and optional links.
+- [ ] Verify screen walkthroughs against the schema and separate implemented features from planned improvements.
+- [ ] Test expandable highlighted snippets, exact copying and clipboard failure. Test fullscreen screenshots and diagrams with keyboard, touch, Escape and focus restoration.
+- [ ] Verify previous/next links for single, first, middle and last studies. Skip drafts and hide unavailable external links.
+
+**Accept when** deep links work on reload, every contents link reaches its heading, diagrams remain understandable without JavaScript and Jatin approves the technical claims and redactions.
+
+## 4. Complete the portfolio
+
+- [ ] Collect approved biography, skills, employment history, contact details, résumé PDF and production origin.
+- [ ] Populate Home, Projects, Experience, About and Contact. Add metadata, sitemap, robots rules, social previews and a useful missing-page view.
+
+**Accept when** StockFlow is reachable directly from Home, every route has approved copy, the résumé downloads from About and Contact, email precedes LinkedIn and GitHub, all contact actions work and no draft appears in public output.
+
+## 5. Verify and release
+
+- [ ] Run `npm run lint`, the future validation suite and `npm run build`. Smoke-test production with `npm start`. Record test commands once tooling is selected.
+- [ ] Review both themes in Chromium, Firefox and Safari. Check keyboard order, screen reader landmarks, zoom, contrast and reduced motion. Inspect mobile performance and client bundles.
+- [ ] Review Vercel preview, canonical origin and crawler settings. Obtain launch approval before promoting.
+
+**Accept when** checks pass, no public TODOs or broken links remain, client bundles exclude Mermaid and the production routes pass a post-deploy smoke test.
