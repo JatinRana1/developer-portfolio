@@ -41,7 +41,7 @@ export function ProjectHero({ project }: { project: Project }) {
           {endDate && <div><dt className="eyebrow">Ended</dt><dd><time>{endDate}</time></dd></div>}
         </dl>
       </div>
-      {cover && <ScreenshotViewer {...cover} />}
+      {cover && <ScreenshotViewer eager {...cover} />}
     </header>
   );
 }

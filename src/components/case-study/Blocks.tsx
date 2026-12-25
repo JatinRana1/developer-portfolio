@@ -15,7 +15,7 @@ export function TechnicalDecision({ context, options, choice, rationale, tradeOf
     <aside className="study-note">
       <strong>{choice}</strong>
       <p>{context}</p>
-      <p>Options considered — {options.join(", ")}</p>
+      <p>Alternatives — {options.join(", ")}</p>
       <p>{rationale}</p>
       <p>Trade-off — {tradeOff}</p>
     </aside>
@@ -48,7 +48,7 @@ export function ScreenWalkthrough(screen: Screen) {
       <h3 id={screen.id}>{screen.title}</h3>
       <p>{screen.purpose}</p>
       <ScreenshotViewer {...screen.screenshot} />
-      <dl className="space-y-5">
+      <dl className="grid gap-6 sm:grid-cols-2">
         {[
           ["User actions", screen.functionality],
           ["Backend implementation", screen.backendImplementation],
@@ -60,5 +60,18 @@ export function ScreenWalkthrough(screen: Screen) {
       </dl>
       {screen.decisions.map((item) => <TechnicalDecision key={item.choice} {...item} />)}
     </section>
+  );
+}
+
+export function ProjectMetrics({ items }: { items: [number | string, string][] }) {
+  return (
+    <dl className="study-metrics">
+      {items.map(([value, label]) => (
+        <div key={label}>
+          <dt>{label}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }

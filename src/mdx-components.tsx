@@ -1,6 +1,6 @@
 import Image from "next/image";
 import type { ComponentProps, ReactElement } from "react";
-import { ScreenWalkthrough, TechnicalDecision, FeatureList, Callout } from "@/components/case-study/Blocks";
+import { ScreenWalkthrough, ProjectMetrics, TechnicalDecision, FeatureList, Callout } from "@/components/case-study/Blocks";
 import { CodeSnippet } from "@/components/case-study/CodeSnippet";
 import { ScreenshotViewer, DiagramViewer, ImageGallery } from "@/components/case-study/Media";
 import { ProjectHero, ProjectNavigation } from "@/components/case-study/ProjectLayout";
@@ -30,7 +30,7 @@ function Table(props: ComponentProps<"table">) {
 
 export const components = {
   ProjectHero, ScreenWalkthrough, ScreenshotViewer, DiagramViewer, CodeSnippet,
-  TechnicalDecision, FeatureList, Callout, ImageGallery, ProjectNavigation,
+  ProjectMetrics, TechnicalDecision, FeatureList, Callout, ImageGallery, ProjectNavigation,
   img: MarkdownImage,
   pre: Fence,
   table: Table,

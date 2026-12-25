@@ -72,7 +72,7 @@ export async function discover(root, assets, { render } = {}) {
       if (data.cover) checkImage(data.cover.src, data.cover.alt);
       for (const file of readdirSync(join(root, folder)).filter((f) => f.endsWith(".mmd"))) {
         const source = join(root, folder, file);
-        const target = join(assets, "projects", slug, file.replace(/\.mmd$/, ".svg"));
+        const target = join(assets, "projects", slug, "diagrams", file.replace(/\.mmd$/, ".svg"));
         render?.(source, target);
         checkDiagram(source, target);
       }

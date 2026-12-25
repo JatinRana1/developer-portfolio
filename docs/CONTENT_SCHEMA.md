@@ -2,7 +2,7 @@
 
 ## Add a project
 
-Create `src/content/projects/<slug>/index.mdx`. Copy the [StockFlow preview](../src/content/projects/stockflow/index.mdx) and change the slug and order. A draft needs only a matching slug and `status: draft` in YAML frontmatter. Never place private files under `public/`, even for drafts.
+Create `src/content/projects/<slug>/index.mdx`. Copy the [StockFlow study](../src/content/projects/stockflow/index.mdx) and change the slug and order. A draft needs only a matching slug and `status: draft` in YAML frontmatter. Never place private files under `public/`, even for drafts.
 
 Use trusted repository content only. MDX executes JSX on the server. Frontmatter replaces the planned JavaScript metadata export so discovery, validation and draft filtering happen before compilation.
 
@@ -51,6 +51,7 @@ Use this outline for full studies. Review completeness and evidence manually. A 
 
 ## Repeatable MDX blocks
 
+- ProjectMetrics takes an items array of value and label pairs. Use short labels and explain the measurement context in prose.
 - ScreenWalkthrough takes a unique id, title, screenshot (Figure), purpose, functionality, backendImplementation, databaseRelationships, validations and decisions. Use nonempty text for explanations and a list of Decision records for trade-offs. Each TechnicalDecision takes context, options (string array), choice, rationale and tradeOff. Explain genuinely inapplicable fields. Keep unknown details in draft.
 - CodeSnippet takes a title, supported highlight.js language and raw code string. Fenced code uses the same component and defaults to plaintext. Use reviewed, credential-free excerpts. Preserve whitespace when copying.
 - Describe verified behavior under “Implemented” and proposals under “Planned improvements”. Keep proposals out of implemented screen records, summaries and feature claims. Never invent metrics or test results.
@@ -77,7 +78,7 @@ Use GFM for tables, task lists and strikethrough. Use the registered JSX compone
 
 ## Media and publication checks
 
-Figure fields are src, width, height, alt and optional caption. ImageGallery accepts an images array of Figures. Markdown images use a reserved 16:9 frame. Require positive pixel dimensions and meaningful descriptions. DiagramViewer requires src, width, height, title, alt and explanation. Store each Mermaid source beside index.mdx as `<name>.mmd`. The pinned CLI renders published sources to `public/projects/<slug>/<name>.svg`. Include both files in review. The build checks source and SVG freshness without loading Mermaid in the browser. Check files exist, remove sensitive data and verify permission before placing anything in public.
+Figure fields are src, width, height, alt and optional caption. ImageGallery accepts an images array of Figures. Markdown images use a reserved 16:9 frame. Require positive pixel dimensions and meaningful descriptions. DiagramViewer requires src, width, height, title, alt and explanation. Store each Mermaid source beside index.mdx as `<name>.mmd`. The pinned CLI renders published sources to `public/projects/<slug>/diagrams/<name>.svg`. Include both files in review. The build checks source and SVG freshness without loading Mermaid in the browser. Check files exist, remove sensitive data and verify permission before placing anything in public.
 
 Drafts may be incomplete. Check required sections, working links and factual claims before publication. Published TODOs fail validation. Review evidence manually against approved source material. Keep private notes outside public assets.
 

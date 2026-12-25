@@ -1,22 +1,316 @@
 ---
 title: StockFlow
 slug: stockflow
-summary: Inventory management system
-description: An inventory management system built with Laravel.
+summary: A single-warehouse inventory system that traces each stock change back to a purchase or sale.
+description: How a Laravel inventory system keeps receipts and stock balances consistent when a sale is retried or two people sell the last unit.
 category: Inventory management
-stack: [Laravel]
+stack: [Laravel, MySQL, Blade, Alpine.js]
 status: published
 featured: true
 order: 1
-preview: true
+cover:
+  src: /projects/stockflow/cover/dashboard.webp
+  width: 1440
+  height: 900
+  alt: Admin dashboard with seven days of sales and purchases alongside low-stock counts
+  caption: Admin workspace · Seven-day activity
 ---
 
 ## Overview
 
-This preview introduces StockFlow, my inventory management project.
+**Can the last unit be sold twice?** Two people can open the same product while it’s still available. StockFlow checks the balance again when each sale is recorded. The first sale changes what the second can buy.
 
-## Case study
+Built with Laravel for a single warehouse, StockFlow connects receiving, sales and reporting. An administrator receives goods from suppliers. Both administrators and staff sell whole units to customers or walk-ins and can trace a balance back to the operator who changed it.
 
-<Callout title="In preparation">
-  Screenshots, architecture diagrams and implementation details are not yet available.
-</Callout>
+## The problem
+
+A receipt and a stock count tell different parts of the same story. A repeated submission could deduct stock twice. A failed second line could leave the first deduction behind. Even a correct receipt can distort a report if a query counts its total once per product.
+
+StockFlow needs to keep quantities, prices and history together while letting staff check availability without exposing supplier costs. [Follow one product](#inventory-lifecycle) or [inspect the posting logic](#engineering-deep-dive).
+
+## At a glance
+
+<ProjectMetrics items={[[34,"Base screen states"],[15,"Database tables"],[7,"Authorization policies"],[6,"REST endpoints"],[5,"Reports"],[74,"Local tests passed"],[815,"Assertions"]]} />
+
+The screen inventory counts distinct route-based views. The table count includes framework storage declared across 11 migrations. Policies govern access, all six API reads use GET, and each Admin report supports CSV. The last two figures describe one local run. No coverage percentage or business impact was measured.
+
+## Product walkthrough
+
+The captures use fictional records with contact details and notes masked. Drafts show unsaved browser input. The posted receipts already existed when the screens were captured.
+
+### Dashboard and analytics
+
+The Admin dashboard above pairs sales with purchases. Staff see sales and category distribution. Choose 7, 30 or 90 days and the dashboard controller groups transactions by document date, filling gaps with zeros. It reads products against their reorder points, including items with no stock.
+
+<ScreenshotViewer src="/projects/stockflow/screenshots/staff-dashboard.webp" width={1440} height={900} alt="Staff dashboard with sales and category charts over 30 days" caption="Staff · Thirty-day activity" />
+
+<details>
+<summary>Explore the dashboard and mobile navigation</summary>
+
+<ScreenshotViewer src="/projects/stockflow/screenshots/dashboard-distribution.webp" width={1440} height={900} alt="Inventory distribution by category alongside top sellers" caption="Category distribution and top sellers" />
+
+<ImageGallery images={[{"src": "/projects/stockflow/screenshots/dashboard-mobile.webp", "width": 390, "height": 844, "alt": "Mobile dashboard with stock counts", "caption": "Dashboard"}, {"src": "/projects/stockflow/screenshots/navigation-mobile.webp", "width": 390, "height": 844, "alt": "Narrow layout · Mobile navigation drawer open over the dashboard", "caption": "Navigation"}]} />
+
+</details>
+
+### Products and categories
+
+Both roles can filter products by availability and category. Admins set the selling price and reorder point. A product starts at zero and keeps its SKU. The form rejects stock edits so an operator has to record a transaction to change the count.
+
+<ScreenshotViewer src="/projects/stockflow/screenshots/available-products.webp" width={1440} height={900} alt="In-stock products with the availability filter selected" caption="Available products" />
+
+The controller locks the category and checks that it’s still active before saving. An Admin can archive a category only after its active products are gone, and a product only when its balance reaches zero.
+
+<ImageGallery images={[{"src": "/projects/stockflow/screenshots/category-index.webp", "width": 1440, "height": 900, "alt": "Active categories with edit and archive actions", "caption": "Category directory"}, {"src": "/projects/stockflow/screenshots/product-edit.webp", "width": 1440, "height": 900, "alt": "Permanent SKU alongside editable selling price and reorder point", "caption": "Editing a product"}]} />
+
+### Suppliers and customers
+
+A purchase needs a supplier. A sale can proceed without a customer. The two directories share name and optional contact validation, but their policies differ. Admins manage suppliers. Staff can create and edit customers, while only Admins can archive them. Receipts can still resolve archived contacts.
+
+<ImageGallery images={[{"src": "/projects/stockflow/screenshots/supplier-index.webp", "width": 1440, "height": 900, "alt": "Supplier directory with contact fields concealed", "caption": "Supplier directory"}, {"src": "/projects/stockflow/screenshots/customer-show.webp", "width": 1440, "height": 900, "alt": "Staff view of a customer with edit access", "caption": "Customer details"}]} />
+
+<ScreenWalkthrough
+  id="purchase-management"
+  title="Purchase management"
+  purpose="Receiving goods starts with an Admin choosing a supplier and entering the cost of each line. The preview lets the operator check quantities before committing stock."
+  screenshot={{"src": "/projects/stockflow/screenshots/purchase-create.webp", "width": 1440, "height": 900, "alt": "Two purchase lines with quantities, decimal costs and line totals", "caption": "Purchase draft"}}
+  functionality="Select an active supplier, enter a business date and add up to 100 distinct products."
+  backendImplementation="PurchaseController passes validated lines to InventoryService and redirects to the posted receipt."
+  databaseRelationships="One inventory_transactions row links the supplier and operator. Each stock_movements row records a positive change for one product."
+  validations="Dates cannot be in the future. Quantities must be whole units from 1 to 1,000,000. A zero unit cost permits free samples."
+  decisions={[{context:"A delivery can contain several items.",options:["independent line saves","one transaction per receipt"],choice:"Receive the whole delivery together",rationale:"If one line exceeds the stock limit, the other balances stay unchanged.",tradeOff:"A problem with one item blocks posting the entire document."}]}
+/>
+
+### Sales management
+
+Staff and Admins can select a customer or leave the sale as a walk-in. Alpine.js previews quantities and prices. The server checks the quoted price against the locked product and rejects a shortfall even if the balance changed after the form opened.
+
+<ScreenshotViewer src="/projects/stockflow/screenshots/sale-create.webp" width={1440} height={900} alt="Walk-in sale preview using two catalog prices" caption="Walk-in sale · Two products" />
+
+<ScreenshotViewer src="/projects/stockflow/screenshots/sale-shortage.webp" width={1440} height={900} alt="Sale preview warning that 22 requested units exceed 21 available" caption="Shortage · 22 requested, 21 left" />
+
+The warning happens in the browser. The [rollback test](#code-walkthrough) shows what happens when the server receives a sale it cannot fill.
+
+<details>
+<summary>Find a posted purchase or sale</summary>
+
+The lists filter by reference, party and ordered dates. The receipt policy checks the document type before displaying its lines.
+
+<ImageGallery images={[{"src": "/projects/stockflow/screenshots/purchase-index.webp", "width": 1440, "height": 900, "alt": "Purchase references, suppliers, dates and posted totals", "caption": "Purchase history"}, {"src": "/projects/stockflow/screenshots/sale-index.webp", "width": 1440, "height": 900, "alt": "Staff sales list with named and walk-in customers", "caption": "Sales history"}]} />
+
+</details>
+
+### Stock movement history
+
+Both roles can search by reference or saved product label and filter by product, direction and date. The history query loads the operator through the receipt and omits unit prices. Policy checks determine which receipts the viewer can open.
+
+<ScreenshotViewer src="/projects/stockflow/screenshots/movement-ledger.webp" width={1440} height={900} alt="Signed stock changes with actors, references and running balances" caption="Latest movements first" />
+
+### Reports and CSV exports
+
+Admins can compare sales with purchases, check current inventory, identify low stock and review net movements. The sales view breaks the selected period into daily totals. The low-stock view includes products exactly at their reorder point.
+
+<ImageGallery images={[{"src": "/projects/stockflow/screenshots/sales-report.webp", "width": 1440, "height": 900, "alt": "Sales summary with daily amounts and CSV export", "caption": "Daily sales"}, {"src": "/projects/stockflow/screenshots/low-stock-report.webp", "width": 1440, "height": 900, "alt": "Products at or below reorder level, including zero balances", "caption": "Low stock"}]} />
+
+### Administration and API access
+
+Admins create accounts and can disable another user. The controller locks both accounts, rechecks authority and revokes the disabled account’s tokens. Each user can request a personal token within their current read permissions.
+
+<ImageGallery images={[{"src": "/projects/stockflow/screenshots/accounts.webp", "width": 1440, "height": 900, "alt": "Two active demo roles alongside account creation controls", "caption": "Account management"}, {"src": "/projects/stockflow/screenshots/personal-tokens.webp", "width": 1440, "height": 900, "alt": "Read abilities with catalog access selected and no tokens issued", "caption": "Personal tokens"}]} />
+
+## Inventory lifecycle
+
+### A4 copier paper · SF-PAP-101
+
+<ProjectMetrics items={[[ "+24","Received"],["−3","Sold"],[21,"On hand"]]} />
+
+Start with zero units in the demonstration catalog. Purchase **INV-00000001** adds 24 units of paper. The notebook line changes a different product’s balance.
+
+<ScreenshotViewer src="/projects/stockflow/screenshots/purchase-show.webp" width={1440} height={900} alt="Posted purchase showing signed receipts, resulting stock and ₹1,053 total" caption="Paper and notebooks" />
+
+Sale **INV-00000005** takes three units from the same SKU. The receipt preserves the before and after quantities alongside the price at posting.
+
+<ScreenshotViewer src="/projects/stockflow/screenshots/sale-show.webp" width={1440} height={900} alt="Posted sale showing three units of copier paper deducted" caption="Sale · Three units deducted" />
+
+The product page sums incoming and outgoing movements separately and shows up to five recent changes. Filter the ledger to the same product and the sale’s opening balance of 24 matches the earlier purchase’s closing balance.
+
+<ScreenshotViewer src="/projects/stockflow/screenshots/product-show.webp" width={1440} height={900} alt="A4 copier paper showing 24 received, three sold and 21 available" caption="Product details · 21 units available" />
+
+<ScreenshotViewer src="/projects/stockflow/screenshots/paper-history.webp" width={1440} height={900} alt="Copier paper history showing a receipt of 24 and sale of three" caption="Two movements · One balance" />
+
+<details>
+<summary>Compare the product and receipt on mobile</summary>
+
+<ImageGallery images={[{"src": "/projects/stockflow/screenshots/product-show-mobile.webp", "width": 390, "height": 844, "alt": "Narrow layout · A4 copier paper showing 24 received, three sold and 21 available", "caption": "Product details"}, {"src": "/projects/stockflow/screenshots/sale-show-mobile.webp", "width": 390, "height": 844, "alt": "Narrow layout · Posted sale showing three units of copier paper deducted", "caption": "Sale receipt"}]} />
+
+</details>
+
+## Technology stack
+
+- **Laravel 13.48.0** handles routing, policies, validation and Eloquent models. **Sanctum 4.5.0** authenticates personal API tokens.
+- **PHP 8.6.0** and **MySQL 8.4.13** ran locally under Sail. MySQL provides transactions, row locks and relational constraints.
+- **Blade** renders HTML. **Alpine.js 3.17.6** manages editable receipt rows. The dashboard loads **Chart.js 4.6.3** dynamically.
+- **Vite 8.4.4** builds the scripts and **Tailwind CSS 4.3.5** styles. **PHPUnit 12.5.50** runs the automated checks.
+
+Package versions come from the lockfiles and local package metadata. The PHP and MySQL versions were observed at runtime.
+
+## System architecture
+
+A web request passes through Laravel routing and middleware for authentication and active account checks. Route binding resolves models. Form Requests validate input and policies decide which actions the operator can perform.
+
+<DiagramViewer src="/projects/stockflow/diagrams/system.svg" width={1493} height={555}
+  title="Request paths" alt="Web and API controllers share Eloquent models and MySQL"
+  explanation="SaleController prepares the catalog and request UUID. InventoryService posts synchronously through Eloquent. The browser follows a redirect to a Blade receipt. API reads use separate controllers and JSON resources." />
+
+DashboardController builds its summaries directly. ReportController delegates query construction to ReportService so the HTML and CSV paths can apply the same filters.
+
+## Database architecture
+
+The schema separates the current count in `products.stock` from the evidence for each change. A movement doubles as a priced receipt line. It stores the product name and SKU at posting, while party and operator names come from current records.
+
+<DiagramViewer src="/projects/stockflow/diagrams/schema.svg" width={2696} height={1158}
+  title="Entity relationships" alt="Six foreign keys connect categories, products, movements, receipts, users and contacts"
+  explanation="Products reference categories. Movements reference a product and a transaction. Transactions reference an operator and can reference a supplier or customer. These six foreign keys restrict parent deletion and key updates." />
+
+**MySQL enforces local rules.** A unique document and product pair prevents duplicate lines. A check requires a nonzero quantity equal to the difference between balances. A purchase requires a supplier and excludes a customer. A sale excludes a supplier and requires a positive total.
+
+The product and movement ID index supports history lookups. Separate indexes pair transaction type with document date or posting time and ID. This distinction matters when a backdated receipt affects an earlier reporting day but changes stock now.
+
+**The application maintains cross-row rules.** A session’s user index and Sanctum’s polymorphic token owner have no parent foreign key. The database also cannot infer from those line checks that a receipt has any lines, that their sum matches its total or that the last balance equals current stock.
+
+## Engineering deep dive
+
+### One submission, one receipt
+
+Each new form gets a UUID. The service converts IDs and quantities to integers, normalizes decimal strings and sorts lines by product ID. It hashes the normalized lines together with the operation, party, date and notes. Reordering the same products leaves the retry identity intact.
+
+Inside a transaction, the service locks the user row and rechecks permission. A unique index pairs the actor with the request key. A matching hash returns the existing receipt before checking today’s catalog. Changed content under that key produces HTTP 409. A new key permits an intentional repeat.
+
+<DiagramViewer src="/projects/stockflow/diagrams/posting.svg" width={576} height={2856}
+  title="Atomic posting" alt="Retry, validation and pricing branches lead to commit or rollback"
+  explanation="For a new request, the service locks the selected party and active products, calculates the total and inserts the header. Each line updates stock and writes a signed movement. Only a complete document commits." />
+
+### When the second line fails
+
+Suppose the first deduction succeeds and the next product runs short. The service throws a validation exception. MySQL rolls back the header, the first stock write and its movement. A failed movement save also raises an exception. The same path protects purchases against exceeding 4,294,967,295 units.
+
+### Two sellers, one unit
+
+Product locks are acquired in ascending ID order. In the sequence below, seller A reads one unit under lock. Seller B waits. Once A commits, B’s locking read sees zero and the sale fails.
+
+<DiagramViewer src="/projects/stockflow/diagrams/last-unit.svg" width={872} height={619}
+  title="Competing sales" alt="Two MySQL sessions contend for the final unit of one product"
+  explanation="This is one possible ordering. The local race test checks for one sale, one deduction and zero remaining units. The winner depends on which request acquires the lock first." />
+
+Busy rows can make other requests wait. The transaction permits up to three attempts for eligible concurrency failures. A remaining recognized concurrency error prompts a retry. Other query errors propagate.
+
+## Financial accuracy
+
+On the paper receipt, **₹21.75 × 24 = ₹522.00**. The browser previews the calculation with BigInt. PHP converts the unit cost to 2,175 paise and multiplies by 24 to get 52,200 paise. The notebooks add ₹531.00, bringing the receipt to **₹1,053.00**.
+
+Purchases use the submitted cost. Sales use the locked catalog price and reject a stale quote. Before multiplying, the service divides the remaining capacity by the quantity using integer division. A unit price above that result would overflow the document total, so validation stops the sale or purchase.
+
+MySQL stores unit amounts as `DECIMAL(12,2)` and totals as `DECIMAL(16,2)`. The calculation assumes two decimal places and sufficient integer width.
+
+## Security and authorization
+
+Login requires an active account and regenerates the session. Throttling limits repeated attempts. Web forms include CSRF fields. Recovery gives generic feedback and a successful reset revokes personal tokens. There is no public registration route.
+
+### The limits of a read token
+
+Issuance requires the current password, a name and distinct permitted abilities. The controller rechecks access under lock and issues a 30-day token. Revocation is scoped to the owner.
+
+<DiagramViewer src="/projects/stockflow/diagrams/token-access.svg" width={682} height={1892}
+  title="API authorization" alt="Current role, token ability and policy must all allow a read"
+  explanation="A valid token alone is insufficient. Each request checks active status, current role eligibility, the token’s ability and policy permission. A Staff account cannot gain purchase access through a token." />
+
+The six endpoints expose product lists and detail, categories, movements, sales and purchases. List requests default to 25 rows and accept up to 100. Movement responses omit unit prices.
+
+Optional demo middleware limits access to a designated Staff identity and an allowlist of browsing and session routes. It blocks inventory writes, recovery, token management and API calls. A public instance would still need isolated fictional data.
+
+## Reporting architecture
+
+Filter the purchase report to A4 paper. The result is **one document, 24 units and ₹522.00**. Counting the full ₹1,053.00 would include notebooks. Adding the header total for each unfiltered line would count the same receipt twice.
+
+<ScreenshotViewer src="/projects/stockflow/screenshots/filtered-purchases.webp" width={1440} height={900} alt="Filtered purchase report with 24 matching units worth ₹522" caption="Purchases · Paper only" />
+
+<DiagramViewer src="/projects/stockflow/diagrams/reports.svg" width={574} height={1131}
+  title="From filters to CSV" alt="Selected movements are grouped by receipt before daily aggregation and export"
+  explanation="ReportService filters lines before grouping by document. It sums absolute quantities times unit prices, then counts the grouped documents by day. Movement reports retain signs to show net units." />
+
+<ImageGallery images={[{"src": "/projects/stockflow/screenshots/inventory-report.webp", "width": 1440, "height": 900, "alt": "Current stock and estimated retail value by product", "caption": "Retail value"}, {"src": "/projects/stockflow/screenshots/movements-report.webp", "width": 1440, "height": 900, "alt": "Movement summary showing net units and changes", "caption": "Net movements"}]} />
+
+Inventory excludes archived products and estimates retail value at current selling prices. That amount cannot establish historical cost or profit.
+
+The page shows 25 rows at a time. CSV streams results in batches of 500 and prefixes formula-like strings with an apostrophe. A later export can include intervening writes. Local in-memory checks returned CSV for all five tabs and confirmed the filtered paper total. Spreadsheet import and browser downloads remain unverified.
+
+## Code walkthrough
+
+These are verbatim PHP fragments from StockFlow revision `5f34473`. The paths identify inclusive line ranges. Surrounding code is omitted.
+
+The actor lock serializes first use of a key. Compare the conflict branch with the return of the original receipt.
+
+`app/Services/InventoryService.php:105–115`
+
+<CodeSnippet title="Idempotent transaction posting" language="php" code={"        try {\n            return DB::transaction(function () use ($header, $ability, $sale, $partyId, $lines, $indexes, $price): InventoryTransaction {\n                /** Serialize submissions in the same actor's key namespace, including concurrent first use. */\n                $user = User::lockForUpdate()->findOrFail($header['user_id']);\n                abort_unless($user->can($ability, InventoryTransaction::class), 403);\n                $existing = InventoryTransaction::where('user_id', $user->id)->where('request_key', $header['request_key'])->first();\n                if ($existing) {\n                    abort_if($existing->request_hash !== $header['request_hash'], 409, 'This request key belongs to a different transaction. Start a new form.');\n\n                    return $existing;\n                }"} />
+
+The movement captures the original balance before the product is saved. Both saves belong to the outer transaction.
+
+`app/Services/InventoryService.php:183–205`
+
+<CodeSnippet title="Stock movement creation" language="php" code={"    private function move(InventoryTransaction $document, Product $product, int $quantity, string $unitPrice): void\n    {\n        $before = $product->stock;\n        if ($before + $quantity < 0) {\n            throw ValidationException::withMessages(['lines' => \"Insufficient stock for {$product->sku}. Available units: {$before}.\"]);\n        }\n        if ($quantity > self::MAX_STOCK - $before) {\n            throw ValidationException::withMessages(['lines' => \"Stock limit exceeded for {$product->sku}.\"]);\n        }\n        $product->stock = $before + $quantity;\n        if (! $product->save()) {\n            throw new \\RuntimeException('Stock update failed.');\n        }\n        $movement = new StockMovement;\n        $movement->forceFill([\n            'inventory_transaction_id' => $document->id, 'product_id' => $product->id,\n            'product_name' => $product->name, 'sku' => $product->sku,\n            'quantity_delta' => $quantity, 'unit_price' => $unitPrice,\n            'balance_before' => $before, 'balance_after' => $product->stock,\n        ]);\n        if (! $movement->save()) {\n            throw new \\RuntimeException('Movement creation failed.');\n        }"} />
+
+The comparison with remaining capacity happens before multiplication.
+
+`app/Services/InventoryService.php:124–135`
+
+<CodeSnippet title="Price and overflow validation" language="php" code={"                foreach ($lines as $id => $line) {\n                    $product = $products[$id];\n                    $amount = $sale ? $product->sale_price : $line['unit_cost'];\n                    if ($sale && $amount !== $line['quoted_price']) {\n                        throw ValidationException::withMessages(['lines' => \"Price changed for {$product->sku}. Review the updated prices before posting.\"]);\n                    }\n                    $paise = $this->paise($amount);\n                    if ($paise > intdiv(self::MAX_TOTAL_PAISE - $total, $line['quantity'])) {\n                        throw ValidationException::withMessages([\"lines.{$indexes[$id]}.$price\" => 'This transaction exceeds the maximum total.']);\n                    }\n                    $total += $paise * $line['quantity'];\n                }"} />
+
+Two purchases establish the baseline. After rejection, the test checks both balances, both table counts and the form input.
+
+`tests/Feature/SaleTest.php:85–98`
+
+<CodeSnippet title="Multi-line rollback test" language="php" code={"    public function test_insufficient_second_line_rolls_back_first_deduction_and_header(): void\n    {\n        $first = $this->received();\n        $second = $this->received(2);\n        $data = $this->order($first);\n        array_unshift($data['lines'], $this->order($second)['lines'][0]);\n        $this->actingAs(User::factory()->create())->from('/sales/create')->post('/sales', $data)\n            ->assertSessionHasErrors('lines')->assertSessionHasInput('lines', $data['lines']);\n        $this->get('/sales/create')->assertSee('Insufficient stock')->assertSee($data['request_key'])->assertSee('Office order');\n        $this->assertSame(10, $first->fresh()->stock);\n        $this->assertSame(2, $second->fresh()->stock);\n        $this->assertDatabaseCount('inventory_transactions', 2);\n        $this->assertDatabaseCount('stock_movements', 2);\n    }"} />
+
+The daily query counts rows from the document subquery, so multiple matching products still count as one receipt.
+
+`app/Services/ReportService.php:90–100`
+
+<CodeSnippet title="Grouped reporting queries" language="php" code={"        return $query->selectRaw(\"COALESCE(party.name,'Walk-in') AS contact, SUM(ABS(m.quantity_delta)) AS units, SUM(ABS(m.quantity_delta)*m.unit_price) AS amount\")\n            ->groupBy('t.id', 't.document_date', 'party.name')->orderByDesc('t.document_date')->orderByDesc('t.id');\n    }\n\n    public function daily(Builder $query): LengthAwarePaginator\n    {\n        return DB::query()->fromSub((clone $query)->reorder(), 'documents')\n            ->selectRaw('document_date, COUNT(*) AS documents, SUM(units) AS units, SUM(amount) AS amount')\n            ->groupBy('document_date')->orderByDesc('document_date')\n            ->paginate(7, ['*'], 'day_page')->withQueryString();\n    }"} />
+
+
+## Testing and verification
+
+<ProjectMetrics items={[[74,"Executed"],[74,"Passed"],[0,"Failed"],[0,"Skipped"],[815,"Assertions"],["11.930 s","Recorded time"]]} />
+
+The recorded **PHPUnit 12.5.50** run used local Sail, PHP 8.6.0 with PCNTL and MySQL 8.4.13. Before execution, a read-only check confirmed that both the test process and the actual connection selected a dedicated testing schema separate from the application database. Configuration was uncached and sessions and cache used memory.
+
+- **Concurrency** tests forked processes with separate MySQL connections and isolated table copies for the last unit, simultaneous receipt and sale, and duplicate submissions.
+- **Inventory** tests checked exact amounts, overflow, stale quotes, archival rules and rollback after a later line failed.
+- **Access and reporting** tests exercised role restrictions, token expiry and revocation, history redaction, filtered daily counts and CSV output.
+
+The runner reported zero errors. The duration describes one local suite run. It gives no production benchmark, hosted CI result or guarantee across all possible request orderings.
+
+## Technical trade-offs
+
+**One posting service.** Purchases and sales share retry handling, locks and movement writes. Their pricing and direction rules still need separate branches. Locking the actor simplifies duplicate detection but also serializes unrelated submissions by that operator. A reservation table could narrow contention at the cost of managing another record lifecycle.
+
+**Current count plus history.** Reading availability takes a product lookup without replaying the ledger. Using movements as receipt lines avoids a second line table. Direct SQL changes could still break reconciliation despite model guards. Deriving balances from the ledger would shift work to reads or require projections.
+
+**Precision and reporting.** Integer paise fit INR at two decimal places. Other precision requirements could justify arbitrary-precision decimals. Live reporting keeps queries tied to current data, while a versioned snapshot could give repeatable exports at the cost of a refresh schedule.
+
+## Development workflow
+
+The project roadmap starts with permissions, schema and architecture. Implementation proceeds through access, catalog records, receiving, sales and history, then analytics and API reads. Module checks pair seeded examples with PHPUnit feature tests, Pint and Vite builds.
+
+The documentation maps screens to routes, policies and migrations. Local verification combined isolated tests with read-only Blade renders in Chrome. AI assistance was used to prepare this case study and integrate the portfolio. The source evidence does not assign individual authorship of StockFlow modules.
+
+## Limitations and next steps
+
+### Planned improvements
+
+Returns, corrections, physical count adjustments and historical inventory costing remain future work. Posted receipts have no edit action. The current scope covers one warehouse.
+
+### Open release checks
+
+The application uses UTC. A production business timezone and day cutoff still need confirmation. The repository contains a CI workflow and deployment runbook. Hosted CI results, production deployment, recovery rehearsal and production performance measurements remain unverified. Browser sign-in, mail delivery and end-to-end download checks are also open.
