@@ -42,14 +42,22 @@ An isolated copy added a second published MDX file, its assets and a draft witho
 
 ## 3. StockFlow reading experience
 
-- [ ] Identify which StockFlow materials may be shared (deferred from Phase 0).
-- [ ] Obtain approved StockFlow evidence, screen captures, diagrams and any available source, live demo or video URLs.
-- [ ] Author all [study sections](CONTENT_SCHEMA.md) from verified material. Build the contents rail, mobile disclosure, figures and optional links.
-- [ ] Verify screen walkthroughs against the schema and separate implemented features from planned improvements.
-- [ ] Test expandable highlighted snippets, exact copying and clipboard failure. Test fullscreen screenshots and diagrams with keyboard, touch, Escape and focus restoration.
+- [x] Identify which StockFlow materials may be shared (deferred from Phase 0).
+- [x] Obtain approved StockFlow evidence, screen captures, diagrams and any available source, live demo or video URLs.
+- [x] Author all [study sections](CONTENT_SCHEMA.md) from verified material. Build the contents rail, mobile disclosure, figures and optional links.
+- [x] Verify screen walkthroughs against the schema and separate implemented features from planned improvements.
+- [x] Test expandable highlighted snippets, exact copying and clipboard failure. Test fullscreen screenshots and diagrams with keyboard, touch, Escape and focus restoration.
 - [ ] Verify previous/next links for single, first, middle and last studies. Skip drafts and hide unavailable external links.
 
 **Accept when** deep links work on reload, every contents link reaches its heading, diagrams remain understandable without JavaScript and Jatin approves the technical claims and redactions.
+
+**Verified for Phases 3.4 and 3.5** — The published registry entry uses the Admin dashboard on Home, Projects and the study. The 17 sections include 16 primary and 13 supporting captures from the approved StockFlow evidence at revision `5f34473`. Compared decoded RGB pixels and dimensions for all 29 lossless WebPs. Five PHP excerpts match their source ranges. The 74 passing PHPUnit tests and 815 assertions come from the recorded isolated StockFlow run. StockFlow was read-only during integration.
+
+Preserved six Mermaid sources and checked six rendered SVGs for scripts, event handlers and external references. Adjusted embedded label typography for browser font substitution and verified label bounds. Recheck label clipping after regenerating diagrams.
+
+Content generation, 12 portfolio tests, lint, TypeScript, production build and whitespace checks passed. Local production Chromium checks covered Home, Projects and StockFlow at 320, 375, 768 and 1440 px in both themes under reduced motion with no page overflow. Verified contents targets, sticky navigation, mobile disclosure, deep-link reload, lazy media, keyboard zoom, touch controls, Escape, focus restoration, highlighted disclosures, exact clipboard text and failure feedback. Diagram images and prose remained present with JavaScript blocked. Full-page review captures are in `/tmp/p34/review/{home,projects,stockflow}-{375,768,1440}-{dark,light}.jpg`.
+
+Only one study is published. No adjacent study links or unverified external destinations are shown. Multi-study navigation remains a separate check. Awaiting Jatin’s visual, technical and privacy approval. Production origin, public repository access and deployment remain unconfirmed.
 
 ## 4. Complete the portfolio
 
