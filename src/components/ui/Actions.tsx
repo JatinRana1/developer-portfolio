@@ -5,7 +5,7 @@ const variants = {
   primary: "primary-action bg-accent text-canvas px-5 hover:bg-ink",
   secondary: "border border-control px-5 hover:text-accent",
   text: "text-accent underline underline-offset-4 hover:text-ink",
-  icon: "w-11 border border-divider hover:bg-surface hover:text-accent",
+  icon: "w-11 border border-control hover:bg-surface hover:text-accent",
 };
 
 type Style = { variant?: keyof typeof variants };

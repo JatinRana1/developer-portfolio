@@ -202,8 +202,8 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .hero-copy, .drawing { animation: enter 420ms ease-out backwards; }
-  .drawing { animation-delay: 80ms; }
+  .drawing { animation: enter 420ms ease-out backwards; }
+
   .nav-link::after, .primary-action svg { transition: transform 180ms ease; }
 
   .browser { transition: transform 240ms ease, background-color 180ms; }

@@ -27,17 +27,17 @@ function BrowserFrame({ title, children }: { title: string; children?: ReactNode
   );
 }
 
-export function ProjectPreview({ project }: { project: Project }) {
+export function ProjectPreview({ project, heading: Heading = "h2" }: { project: Project; heading?: "h2" | "h3" }) {
   const { slug, title, stack, summary, cover } = project;
   return (
-    <Link href={`/projects/${slug}`} className="project group" aria-label={`View ${title} project`}>
+    <article className="project group relative">
       <div>
         <TechnologyLabel>{stack.join(" · ")}</TechnologyLabel>
-        <p className="project-title">{title}</p>
+        <Heading className="project-title">{title}</Heading>
         <p className="text-base text-muted lg:text-lg">{summary}</p>
-        <span className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-accent group-hover:underline underline-offset-4">
-          View project <ArrowUpRight size={17} aria-hidden />
-        </span>
+        <Link href={`/projects/${slug}`} className="after:absolute after:inset-0 after:z-10 mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-accent group-hover:underline underline-offset-4">
+          View project<span className="sr-only"> {title}</span> <ArrowUpRight size={17} aria-hidden />
+        </Link>
       </div>
       <BrowserFrame title={title}>
         {cover && (
@@ -45,6 +45,6 @@ export function ProjectPreview({ project }: { project: Project }) {
             sizes="(min-width: 768px) 50vw, 90vw" className="h-auto w-full" />
         )}
       </BrowserFrame>
-    </Link>
+    </article>
   );
 }

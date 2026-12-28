@@ -65,17 +65,24 @@ Only one study is published. No adjacent study links or unverified external dest
 - [x] Complete Home, Projects, Experience, About and Contact. Preserve the approved StockFlow content and project discovery.
 - [x] Add conditional résumé download, email copying, metadata, Person JSON-LD, social preview, sitemap, robots and missing-page view.
 - [x] Verify local production behavior and capture both themes.
-- [ ] Obtain visual and editorial approval for Phase 4.
+- [x] Obtain visual and editorial approval for Phase 4.
 - [ ] Confirm production origin before release. Keep résumé links absent until a public-safe PDF is approved and supplied.
 
 **Verification** — Development homepage returned 200. Content generation, all 12 registry tests, ESLint, TypeScript, production build and whitespace checks passed. Chromium exercised six routes at 320, 375, 768, 1024 and 1440 px in dark and light themes with reduced motion. No page overflow. Checked theme persistence, keyboard focus, skip link, mobile Escape, email copy and failure feedback, contact destinations, absent résumé links and page metadata. Confirmed StockFlow’s 17 sections, 35 figures, lazy media, enlargement and code copying. Unknown pages and project slugs returned 404.
 
 A temporary test origin produced canonical links, social image URLs and six sitemap entries. The final build omits the origin, canonical links and sitemap entries. No PDF, phone, private résumé fields or unaudited academic project were added. External profile destinations were checked against the supplied URLs. Review captures are in `/tmp/phase4/review/{home,experience,about,contact}-{375,768,1440}-{dark,light}.png` with `share.png` for the social image.
 
-## 5. Verify and release
+## 5. Production readiness
 
-- [ ] Run `npm run lint`, the future validation suite and `npm run build`. Smoke-test production with `npm start`. Record test commands once tooling is selected.
-- [ ] Review both themes in Chromium, Firefox and Safari. Check keyboard order, screen reader landmarks, zoom, contrast and reduced motion. Inspect mobile performance and client bundles.
-- [ ] Review Vercel preview, canonical origin and crawler settings. Obtain launch approval before promoting.
+Phases 0–4 were approved and merged. Phase 5 began on a clean `chore/production-readiness` at `586b31d`.
 
-**Accept when** checks pass, no public TODOs or broken links remain, client bundles exclude Mermaid and the production routes pass a post-deploy smoke test.
+- [x] Verify the baseline and compare production Lighthouse results for six pages, mobile and desktop.
+- [x] Improve home rendering, project link accessibility and heading structure. Check server boundaries, scripts, styles, fonts, media, copy actions and navigation.
+- [x] Check Chromium, Firefox and Linux WebKit in both themes, keyboard focus, reduced motion, responsive reflow, accessibility trees, axe scans and simulated magnification.
+- [x] Audit dependencies, public content and configuration. Verify production response headers, SEO, 404s, social preview and sitemap with and without SITE_URL.
+- [x] Write the README, [deployment guide](DEPLOYMENT.md) and [audit report](PRODUCTION_READINESS.md). Rehearse the CI commands locally with Node 24 in a clean copy.
+- [ ] Confirm an actual hosted GitHub Actions run.
+- [ ] Check screen reader announcements, physical devices, Safari and browser toolbar zoom.
+- [ ] Confirm production origin, authorized Vercel preview and platform behavior. Obtain release approval before deployment. Perform post-deployment smoke tests and gather field data when available.
+
+**Local verification** — npm ci in isolation, npm run content, npm test (14 passed), npm run lint, npx --no-install next typegen, npx --no-install tsc --noEmit, npm run build, git diff --check and npm start passed. The development homepage returned 200. npm audit reported zero advisories. ESLint peer warnings are recorded in the audit. Production checks included 24 paired Lighthouse reports, 26 axe scans, successful public assets and two custom 404s. Local captures are in `/tmp/p5/` for review. No hosted run or deployment was initiated.
