@@ -1,3 +1,4 @@
+import { profile } from "@/content/profile";
 import Link from "next/link";
 import { ArrowUp, ArrowUpRight } from "lucide-react";
 import { Container } from "@/components/ui/Content";
@@ -18,8 +19,8 @@ export function Header() {
     <header id="top" className="relative z-10 border-b border-divider">
       <Container>
         <div className="flex h-16 items-center gap-2 md:h-20 md:gap-6">
-          <Link href="/" aria-label="Jatin Rana home" className="mr-auto flex min-h-11 items-center gap-2.5 text-lg font-semibold tracking-tight">
-            <BrandMark /> Jatin Rana
+          <Link href="/" aria-label={profile.name + " home"} className="mr-auto flex min-h-11 items-center gap-2.5 text-lg font-semibold tracking-tight">
+            <BrandMark /> {profile.name}
           </Link>
           <DesktopNav />
           <ThemeToggle />
@@ -56,11 +57,11 @@ export function Footer() {
     <footer className="border-t border-divider text-sm text-muted">
       <Container>
         <div className="flex flex-wrap items-center justify-between gap-4 py-8">
-          <span className="flex items-center gap-3"><BrandMark /> © Jatin Rana</span>
+          <span className="flex items-center gap-3"><BrandMark /> © {profile.name}</span>
           <Link href="/contact" className="mr-auto ml-4 hidden items-center gap-1 text-ink hover:text-accent md:flex md:min-h-11">
             Contact <ArrowUpRight size={15} aria-hidden />
           </Link>
-          <SocialLinks />
+          <SocialLinks email={profile.email} linkedinUrl={profile.linkedinUrl} githubUrl={profile.githubUrl} />
           <a href="#top" className="flex min-h-11 items-center gap-2 hover:text-accent">
             Back to top <ArrowUp size={16} aria-hidden />
           </a>

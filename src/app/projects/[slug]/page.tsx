@@ -1,3 +1,5 @@
+import { profile } from "@/content/profile";
+import { origin } from "@/lib/site";
 import type { Metadata } from "next";
 import { getProject, projects } from "@/lib/projects";
 import { ProjectHero, ProjectNavigation } from "@/components/case-study/ProjectLayout";
@@ -16,15 +18,15 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { project } = getProject((await params).slug);
   const { title, description, cover, slug, preview } = project;
-  const origin = process.env.SITE_URL;
+  const fullTitle = title + " | " + profile.name;
   const url = origin ? new URL(`/projects/${slug}`, origin) : undefined;
   return {
-    title,
+    title: fullTitle,
     description,
     robots: preview ? { index: false } : undefined,
     alternates: url ? { canonical: url } : undefined,
     openGraph: {
-      title, description, type: "article", url,
+      title: fullTitle, description, type: "article", url,
       images: cover && origin ? [{ url: new URL(cover.src, origin), alt: cover.alt }] : [],
     },
   };

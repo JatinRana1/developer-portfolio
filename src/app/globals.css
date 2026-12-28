@@ -216,5 +216,80 @@
 }
 
 @media (max-width: 22rem) {
-  .primary-action, .resume summary { padding-inline: .75rem; }
+  .primary-action { padding-inline: .75rem; }
+}
+
+.page-lead { padding-block: clamp(3rem, 7vw, 6rem); }
+.page-lead h1 {
+  font-size: clamp(2.75rem, 6vw, 5rem);
+  line-height: 1.06;
+  letter-spacing: -.06em;
+}
+.chapter { padding-bottom: clamp(3.5rem, 7vw, 6rem); }
+.split { display: grid; gap: 1.5rem; }
+.split > * { min-width: 0; }
+.reading { max-width: 66ch; color: var(--muted); line-height: 1.7; }
+.lead-copy { font-size: clamp(1.5rem, 2.5vw, 2rem); line-height: 1.25; letter-spacing: -.035em; }
+.period, .kicker { font: 500 .8125rem/1.6 var(--font-geist-mono); }
+.kicker { color: var(--accent); text-transform: uppercase; letter-spacing: .12em; }
+.timeline { margin-top: 2.5rem; }
+.timeline li {
+  position: relative;
+  border-left: 1px solid var(--divider);
+  padding-left: 1.5rem;
+  gap: .875rem;
+}
+.timeline li:not(:last-child) { padding-bottom: 3.5rem; }
+.timeline li:last-child { margin-bottom: 1.5rem; }
+.timeline li::before {
+  content: "";
+  position: absolute;
+  top: .4rem;
+  left: -5px;
+  width: 9px;
+  height: 9px;
+  background: var(--accent);
+  box-shadow: 0 0 0 5px var(--canvas);
+}
+.skills, .practice { display: grid; gap: 1.5rem 2rem; }
+.skills > div { border-top: 1px solid var(--divider); padding-top: 1rem; }
+.practice {
+  margin-block: 2.5rem;
+  padding: clamp(1.25rem, 3vw, 2.5rem);
+  background: var(--surface);
+  border: 1px solid var(--divider);
+  border-radius: .75rem;
+}
+.practice p { color: var(--muted); margin-top: .75rem; line-height: 1.7; }
+.email-link {
+  display: inline-block;
+  min-height: 2.75rem;
+  font-size: clamp(1.25rem, 5.8vw, 3rem);
+  line-height: 1.2;
+  letter-spacing: -.045em;
+  font-weight: 500;
+}
+.email-link:hover { color: var(--accent); }
+@media (min-width: 40rem) {
+  .skills { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 48rem) {
+  .split, .timeline li {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 3rem;
+  }
+  .timeline li { padding-left: 0; }
+  .timeline .period { padding-left: 1.5rem; }
+  .practice { grid-template-columns: 1fr 1fr; }
+  .practice > div:first-child { grid-column: 1 / -1; max-width: 65ch; }
+  .email-link { font-size: clamp(1.75rem, 3.65vw, 3rem); }
+}
+@media (min-width: 64rem) {
+  .skills.full { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .practice { grid-template-columns: 1.15fr 1fr 1fr; }
+  .practice > div:first-child { grid-column: auto; }
+}
+
+@media (max-width: 22rem) {
+  footer nav[aria-label="Contact links"] { order: 1; width: 100%; }
 }

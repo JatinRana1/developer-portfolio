@@ -84,4 +84,6 @@ Drafts may be incomplete. Check required sections, working links and factual cla
 
 ## Profile data
 
-Require an approved email and local resumePath pointing to a downloadable PDF before launch. Use optional HTTPS linkedinUrl and githubUrl fields. Use typed records for name, role, biography, skills grouped by discipline, experience and contact. Each role needs employer, title, start, end or confirmed current status, and verified contributions. Optional evidence links point to published work. Use `[TODO: confirm with Jatin]` for missing draft details. Never substitute fictional employers or dates.
+Edit `src/content/profile.ts` for identity, public contact links, experience, education and technical interests. Use `end: null` for a confirmed ongoing role and replace it with the end month and year when confirmed. The development and earlier work lists are separate. Recognition belongs to its role.
+
+Omit optional availability, photo and résumé fields until approved. Set `resumePath` to a root-relative path only after placing a reviewed public-safe PDF in `public/`. The download requires both the path and a file. A photo needs a local source, width and height. Never put private records in public assets or profile data.
