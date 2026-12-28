@@ -66,7 +66,8 @@ Only one study is published. No adjacent study links or unverified external dest
 - [x] Add conditional résumé download, email copying, metadata, Person JSON-LD, social preview, sitemap, robots and missing-page view.
 - [x] Verify local production behavior and capture both themes.
 - [x] Obtain visual and editorial approval for Phase 4.
-- [ ] Confirm production origin before release. Keep résumé links absent until a public-safe PDF is approved and supplied.
+- [ ] Confirm production origin before release.
+- [x] Enable the supplied public-safe résumé through `profile.resumePath`. The production build, tests, lint and TypeScript passed. Chromium downloaded `resume.pdf` from Home, About and Contact at 375 and 1440 px. All six files matched the supplied PDF byte for byte.
 
 **Verification** — Development homepage returned 200. Content generation, all 12 registry tests, ESLint, TypeScript, production build and whitespace checks passed. Chromium exercised six routes at 320, 375, 768, 1024 and 1440 px in dark and light themes with reduced motion. No page overflow. Checked theme persistence, keyboard focus, skip link, mobile Escape, email copy and failure feedback, contact destinations, absent résumé links and page metadata. Confirmed StockFlow’s 17 sections, 35 figures, lazy media, enlargement and code copying. Unknown pages and project slugs returned 404.
 

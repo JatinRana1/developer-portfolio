@@ -53,6 +53,7 @@ export const profile: Profile = {
   email: "jatinrana120@gmail.com",
   linkedinUrl: "https://www.linkedin.com/in/jatinrana1/",
   githubUrl: "https://github.com/JatinRana1",
+  resumePath: "/resume.pdf",
   development: [
     {
       company: "Edith Robotics Pvt. Ltd.",

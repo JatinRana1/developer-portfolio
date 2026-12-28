@@ -45,7 +45,7 @@ curl -fsS "$ORIGIN/sitemap.xml"
 - Expect 200 on public pages, a PNG at /share, text robots and an XML sitemap. Both missing routes should return 404 with the custom page. Check direct deep links and refresh on the case study.
 - Confirm each canonical and Open Graph URL uses the intended host. Inspect Twitter cards, the profile share image and project cover, Person JSON-LD, and the absence of private information. The sitemap should include the five main routes and each published non-preview study. Check the robots sitemap link.
 - Check theme initialization before paint, responsive navigation, skip link, keyboard focus, fonts, optimized images, code copying and modal zoom. Check the browser console for policy violations. Verify the page response headers and the stricter standalone SVG policy described in the [audit](PRODUCTION_READINESS.md).
-- Verify contact destinations without sending a message. Confirm the résumé remains hidden until approved. Test with assistive technology, Safari and physical devices before making compatibility claims.
+- Verify contact destinations without sending a message. Verify the résumé links on Home, About and Contact download the approved PDF. Test with assistive technology, Safari and physical devices before making compatibility claims.
 
 ## Domain changes and redeployment
 
