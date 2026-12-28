@@ -1,3 +1,4 @@
+import { siteOrigin, sitemapPaths } from "../src/lib/publication.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
@@ -72,4 +73,23 @@ test("a switch to draft removes the entry before MDX compilation", async (t) => 
   assert.equal(entry.project.slug, "draft");
   add("draft", { status: "draft" }, "This is incomplete <MDX");
   assert.deepEqual(await read(), []);
+});
+
+test("public sitemap excludes both drafts and published previews", async (t) => {
+  const { add, read } = fixture(t);
+  add("ready");
+  add("private", { status: "draft" });
+  add("sample", { order: 2, preview: true });
+  const entries = await read();
+  assert.deepEqual(sitemapPaths(entries.map(({ project }) => project)), [
+    "/", "/projects", "/experience", "/about", "/contact", "/projects/ready",
+  ]);
+});
+
+test("site origin is optional and rejects invalid metadata bases", () => {
+  assert.equal(siteOrigin(undefined), undefined);
+  assert.equal(siteOrigin("https://example.org/"), "https://example.org");
+  for (const value of ["invalid", "file:///tmp/", "https://user@example.org", "https://example.org/path", "https://example.org/?q=x"]) {
+    assert.throws(() => siteOrigin(value), /SITE_URL/);
+  }
 });

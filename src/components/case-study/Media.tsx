@@ -10,7 +10,7 @@ export function ScreenshotViewer({ explanation, gallery, eager, ...props }: Figu
   if (!existsSync(join(process.cwd(), "public", src))) throw Error(`Missing media: ${src}`);
   const image = (
     <Image src={src} width={width} height={height} alt={alt}
-      className="h-auto w-full rounded-control border border-divider" loading={eager ? "eager" : "lazy"}
+      className="h-auto w-full rounded-control border border-divider" fetchPriority={eager ? "high" : undefined} loading={eager ? "eager" : "lazy"}
       sizes={eager ? "(min-width: 1264px) 1200px, 100vw" : gallery
         ? "(min-width: 1024px) 454px, (min-width: 640px) 48vw, 100vw"
         : "(min-width: 1024px) 928px, 100vw"} />

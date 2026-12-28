@@ -43,7 +43,7 @@ export default function Home() {
           <SectionLabel id="featured" index="01">
             Featured {featured.length === 1 ? "project" : "projects"}
           </SectionLabel>
-          {featured.map((project) => <ProjectPreview key={project.slug} project={project} />)}
+          {featured.map((project) => <ProjectPreview heading="h3" key={project.slug} project={project} />)}
         </section>
       )}
       <section className="chapter">
