@@ -1,6 +1,6 @@
 import { Header, Footer } from "@/components/layout/Site";
 import { Container } from "@/components/ui/Content";
-import type { Metadata } from "next";
+import { profile } from "@/content/profile";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
@@ -14,10 +14,7 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
-  title: { default: "Jatin Rana | Full Stack Developer", template: "%s | Jatin Rana" },
-  description: "Full Stack Developer Jatin Rana’s projects and engineering case studies.",
-};
+export const metadata = { title: profile.name };
 
 // Apply the saved preference before the body paints, including on static pages.
 const initTheme = `try {

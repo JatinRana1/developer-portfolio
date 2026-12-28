@@ -57,14 +57,20 @@ Preserved six Mermaid sources and checked six rendered SVGs for scripts, event h
 
 Content generation, 12 portfolio tests, lint, TypeScript, production build and whitespace checks passed. Local production Chromium checks covered Home, Projects and StockFlow at 320, 375, 768 and 1440 px in both themes under reduced motion with no page overflow. Verified contents targets, sticky navigation, mobile disclosure, deep-link reload, lazy media, keyboard zoom, touch controls, Escape, focus restoration, highlighted disclosures, exact clipboard text and failure feedback. Diagram images and prose remained present with JavaScript blocked. Full-page review captures are in `/tmp/p34/review/{home,projects,stockflow}-{375,768,1440}-{dark,light}.jpg`.
 
-Only one study is published. No adjacent study links or unverified external destinations are shown. Multi-study navigation remains a separate check. Awaiting Jatin’s visual, technical and privacy approval. Production origin, public repository access and deployment remain unconfirmed.
+Only one study is published. No adjacent study links or unverified external destinations are shown. Multi-study navigation remains a separate check. Jatin approved Phase 3, including the StockFlow case study and visual review. Production origin, public repository access and deployment remain unconfirmed.
 
-## 4. Complete the portfolio
+## 4. Personal branding and portfolio content
 
-- [ ] Collect approved biography, skills, employment history, contact details, résumé PDF and production origin.
-- [ ] Populate Home, Projects, Experience, About and Contact. Add metadata, sitemap, robots rules, social previews and a useful missing-page view.
+- [x] Centralize verified profile, roles, recognition, education, expertise, learning and public contact links.
+- [x] Complete Home, Projects, Experience, About and Contact. Preserve the approved StockFlow content and project discovery.
+- [x] Add conditional résumé download, email copying, metadata, Person JSON-LD, social preview, sitemap, robots and missing-page view.
+- [x] Verify local production behavior and capture both themes.
+- [ ] Obtain visual and editorial approval for Phase 4.
+- [ ] Confirm production origin before release. Keep résumé links absent until a public-safe PDF is approved and supplied.
 
-**Accept when** StockFlow is reachable directly from Home, every route has approved copy, the résumé downloads from About and Contact, email precedes LinkedIn and GitHub, all contact actions work and no draft appears in public output.
+**Verification** — Development homepage returned 200. Content generation, all 12 registry tests, ESLint, TypeScript, production build and whitespace checks passed. Chromium exercised six routes at 320, 375, 768, 1024 and 1440 px in dark and light themes with reduced motion. No page overflow. Checked theme persistence, keyboard focus, skip link, mobile Escape, email copy and failure feedback, contact destinations, absent résumé links and page metadata. Confirmed StockFlow’s 17 sections, 35 figures, lazy media, enlargement and code copying. Unknown pages and project slugs returned 404.
+
+A temporary test origin produced canonical links, social image URLs and six sitemap entries. The final build omits the origin, canonical links and sitemap entries. No PDF, phone, private résumé fields or unaudited academic project were added. External profile destinations were checked against the supplied URLs. Review captures are in `/tmp/phase4/review/{home,experience,about,contact}-{375,768,1440}-{dark,light}.png` with `share.png` for the social image.
 
 ## 5. Verify and release
 
